@@ -1,0 +1,11 @@
+# Vivado / XSIM simulation artifacts
+xsim.dir/
+*.jou
+*.log
+*.pb
+*.wdb
+*.str
+*.backup.jou
+*.backup.log
+.Xil/
+webtalk*
