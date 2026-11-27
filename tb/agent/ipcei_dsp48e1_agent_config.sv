@@ -39,10 +39,10 @@ endfunction
 virtual function void start_of_simulation_phase(uvm_phase phase);
 super.start_of_simulation_phase(phase);
 if(get_vif() == null)begin
-        `uvm_fatal("ALGORITHM ISSUE", "The DSP interface is not configured at \start of simulation\ phase");
+        `uvm_fatal("ALGORITHM_ISSUE", "The DSP interface is not configured at \"start of simulation\" phase");
       end
       else begin
-        `uvm_info("DSP_CONFIG", "The DSP interface is configured at \start of simulation\ phase", UVM_LOW);
+        `uvm_info("DSP_CONFIG", "The DSP interface is configured at \"start of simulation\" phase", UVM_LOW);
       end
 endfunction
 

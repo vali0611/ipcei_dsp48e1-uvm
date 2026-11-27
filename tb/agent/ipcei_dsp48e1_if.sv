@@ -9,38 +9,27 @@ logic [47:0] C;
 logic [24:0] D;
 logic [6:0] OPMODE;
 logic [3:0] ALUMODE;
-logic CARRYIN
+logic CARRYIN;
 logic [2:0] CARRYINSEL;
 logic [4:0] INMODE;
 
-logic CEA_1
-logic CEA_2
-logic CEB_1 
-logic CEB_2
-logic CEC
-logic CED
-logic CEM
-logic CEP
-logic CEAD
+logic CEA1;
+logic CEA2;    
+logic CEB1; 
+logic CEB2;
+logic CEC;
+logic CED;
+logic CEM;
+logic CEP;
+logic CEAD;
 
-logic CEALUMODE
-logic CECTRL
-logic CECARRYIN
-logic CEINMODE
+logic CEALUMODE;
+logic CECTRL;
+logic CECARRYIN;
+logic CEINMODE;
 
 logic RSTA;
 logic RSTB;
-logic [29:0] ACOUT;
-logic [17:0] BCOUT;
-logic [47:0] PCOUT;
-logic [47:0] P;
-logic [3:0] CARRYOUT;
-logic CARRYCASCOUT;
-logic MULTSIGNOUT;
-logic PATTERNDETECT;
-logic PATTERNBDETECT;
-logic OVERFLOW;
-logic UNDERFLOW;
 logic RSTC;
 logic RSTD;
 logic RSTM;

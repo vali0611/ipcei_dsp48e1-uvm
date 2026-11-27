@@ -40,7 +40,9 @@ rand logic ce_all;
 
 //constraints for opmode tables 2-7 -> 2-10
 constraint opmode_xy_mult_c {    //both OPMODE_X and OPMODE_Y need to be set to MULT at the same time table 2-7
-    (OPMODE_X == OP_X_M ) <-> (OPMODE_Y == OP_Y_M);
+    //(OPMODE_X == OP_X_M ) <-> (OPMODE_Y == OP_Y_M);   //Vivado does not support <-> operator
+    (OPMODE_X == OP_X_M) -> (OPMODE_Y == OP_Y_M);
+    (OPMODE_Y == OP_Y_M) -> (OPMODE_X == OP_X_M);
 }
 
 constraint opmode_xy_P{
@@ -83,6 +85,7 @@ function new(string name = "");
 endfunction
 
 virtual function string convert2string();
+
 string result = super.convert2string();
 
 result = $sformatf("rst=%0b ce=%0b | OP={%s,%s,%s} ALU=%s INMODE=%05b | A=%0h B=%0h C=%0h D=%0h | P=%0h COUT=%0h",
@@ -90,7 +93,7 @@ result = $sformatf("rst=%0b ce=%0b | OP={%s,%s,%s} ALU=%s INMODE=%05b | A=%0h B=
                          OPMODE_Z.name(), OPMODE_Y.name(), OPMODE_X.name(),
                          ALUMODE.name(), INMODE,
                          A, B, C, D, P, CARRYOUT);
-
+return result;
 endfunction
 
 endclass

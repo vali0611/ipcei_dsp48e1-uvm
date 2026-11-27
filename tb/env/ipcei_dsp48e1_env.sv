@@ -4,8 +4,8 @@
 class ipcei_dsp48e1_env extends uvm_env;
 
     //agent handler
-    cfs_apb_agent apb_agent;
-    `uvm_component_utils(ipcei_dsp48e1_env);
+    ipcei_dsp48e1_agent agent;
+    `uvm_component_utils(ipcei_dsp48e1_env)
 
     function new(string name = "", uvm_component parent);
       super.new(name, parent);
@@ -14,7 +14,7 @@ class ipcei_dsp48e1_env extends uvm_env;
  virtual function void build_phase(uvm_phase phase);
       super.build_phase(phase);
       
-      dsp48e1_agent = ipcei_dsp38e1_agent::type_id::create("dsp48e1_agent", this);
+      agent = ipcei_dsp48e1_agent::type_id::create("agent", this);
     endfunction
     
   endclass

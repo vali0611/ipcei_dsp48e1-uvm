@@ -8,9 +8,12 @@ ipcei_dsp48e1_agent_config agent_config;
 //Sequencer handler
 ipcei_dsp48e1_sequencer sequencer;
 
+//Driver handler
+ipcei_dsp48e1_driver driver;
+
 `uvm_component_utils(ipcei_dsp48e1_agent)
 
-function new(string name = "" uvm_component parent);
+function new(string name = "", uvm_component parent);
 super.new(name, parent);
 endfunction
 
@@ -21,13 +24,13 @@ agent_config = ipcei_dsp48e1_agent_config::type_id::create("agent_config", this)
 
 
 if(agent_config.get_active_passive() == UVM_ACTIVE)begin
-      sequencer = cfs_apb_sequencer::type_id::create("sequencer", this);
-      driver = cfs_apb_driver::type_id::create("driver", this);
+      sequencer = ipcei_dsp48e1_sequencer::type_id::create("sequencer", this);
+      driver = ipcei_dsp48e1_driver::type_id::create("driver", this);
     end
 
 endfunction
 
-virtual function connect_phase(uvm_phase phase);
+virtual function void connect_phase(uvm_phase phase);
 
 ipcei_dsp48e1_vif vif;
 super.connect_phase(phase);
@@ -37,8 +40,12 @@ if(uvm_config_db#(ipcei_dsp48e1_vif)::get(this, "", "vif", vif)== 0) begin
         else begin
           agent_config.set_vif(vif);
         end
+    
+    if(agent_config.get_active_passive() == UVM_ACTIVE)begin
+      driver.agent_config = agent_config;
+      driver.seq_item_port.connect(sequencer.seq_item_export);
+    end
 
-//TODO: WHEN CREATING DRIVER 
 endfunction
 
 endclass

@@ -1,4 +1,5 @@
 # Vivado / XSIM simulation artifacts
+sim_proj/
 xsim.dir/
 *.jou
 *.log
