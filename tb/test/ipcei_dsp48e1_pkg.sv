@@ -11,6 +11,7 @@ import uvm_pkg::*;
 `include "ipcei_dsp48e1_agent_config.sv"
 `include "ipcei_dsp48e1_sequencer.sv"
 `include "ipcei_dsp48e1_driver.sv"
+`include "ipcei_dsp48e1_monitor.sv"
 `include "ipcei_dsp48e1_agent.sv"
 
 `include "ipcei_dsp48e1_sequence_base.sv"

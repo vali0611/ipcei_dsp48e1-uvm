@@ -11,6 +11,9 @@ ipcei_dsp48e1_sequencer sequencer;
 //Driver handler
 ipcei_dsp48e1_driver driver;
 
+//Monitor handler
+ipcei_dsp48e1_monitor monitor;
+
 `uvm_component_utils(ipcei_dsp48e1_agent)
 
 function new(string name = "", uvm_component parent);
@@ -21,6 +24,9 @@ virtual function void build_phase(uvm_phase phase);
 super.build_phase(phase);
 
 agent_config = ipcei_dsp48e1_agent_config::type_id::create("agent_config", this);
+
+// Creare monitor (exista mereu, si la ACTIVE si la PASSIVE)
+monitor = ipcei_dsp48e1_monitor::type_id::create("monitor", this);
 
 
 if(agent_config.get_active_passive() == UVM_ACTIVE)begin
@@ -40,6 +46,9 @@ if(uvm_config_db#(ipcei_dsp48e1_vif)::get(this, "", "vif", vif)== 0) begin
         else begin
           agent_config.set_vif(vif);
         end
+
+    // Pasare agent_config catre monitor (pentru acces la vif)
+    monitor.agent_config = agent_config;
     
     if(agent_config.get_active_passive() == UVM_ACTIVE)begin
       driver.agent_config = agent_config;
