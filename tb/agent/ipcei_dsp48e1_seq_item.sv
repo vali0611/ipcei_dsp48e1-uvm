@@ -38,44 +38,46 @@ rand logic rst_all;
 rand logic ce_all;
 
 
-//constraints for opmode tables 2-7 -> 2-10
-constraint opmode_xy_mult_c {    //both OPMODE_X and OPMODE_Y need to be set to MULT at the same time table 2-7
-    //(OPMODE_X == OP_X_M ) <-> (OPMODE_Y == OP_Y_M);   //Vivado does not support <-> operator
-    (OPMODE_X == OP_X_M) -> (OPMODE_Y == OP_Y_M);
-    (OPMODE_Y == OP_Y_M) -> (OPMODE_X == OP_X_M);
+// Enforce linear solve order to prevent Vivado XSIM cyclic constraint solver hangs
+constraint solve_order_c {
+    solve ALUMODE  before OPMODE_Z;
+    solve OPMODE_Z before OPMODE_X;
+    solve OPMODE_X before OPMODE_Y;
 }
 
-constraint opmode_xy_P{
-    (OPMODE_Z ==OP_Z_P_MACC_EXT)->(OPMODE_Y == OP_Y_ONES && OPMODE_X == OP_X_ZERO);
+// Exclude cascade selections (and MACC_EXTEND which requires cascade carry 3'b010) in single-slice mode
+constraint single_slice_c {
+    !(OPMODE_Z   inside {OP_Z_PCIN, OP_Z_PCIN_SHIFT17, OP_Z_P_MACC_EXT});
+    !(CARRYINSEL inside {3'b001, 3'b010, 3'b011});
 }
 
-constraint opmode_z_c_legal{
-    OPMODE_Z != 3'b111;  //ilegal value for OPMODE_Z
-}
-constraint logic_unit_opmode_c {
-        (ALUMODE[3:2] inside {2'b01, 2'b11}) -> (OPMODE_Y inside {OP_Y_ZERO, OP_Y_ONES});
+// Valid OPMODE and ALUMODE combinations per UG479 Tables 2-7..2-10 & 2-13 (without enum bit-slicing)
+constraint opmode_alumode_valid_c {
+    if (!(ALUMODE inside {ALU_ADD, ALU_NOTZ_ADD, ALU_NOT_ADD, ALU_SUB})) {
+        // Logic unit modes: multiplier M is disallowed, OPMODE_Y restricted to ZERO or ONES
+        OPMODE_X != OP_X_M;
+        OPMODE_Y inside {OP_Y_ZERO, OP_Y_ONES};
+    } else {
+        // Arithmetic modes: multiplier product M must be selected on both X and Y simultaneously
+        if (OPMODE_X == OP_X_M) {
+            OPMODE_Y == OP_Y_M;
+        } else {
+            OPMODE_Y != OP_Y_M;
+        }
     }
-
-//constraints for ALUMODE table 2-10 
-constraint alumode_legal{
-    ALUMODE[3:2] !=2'b10;
 }
 
-//default values for control signals
-constraint default_ctrl_c { 
-    soft rst_all == 1'b0;
-    soft ce_all  == 1'b1;
+// Default control signals (soft so directed sequences can override them)
+constraint default_ctrl_c {
+    soft rst_all    == 1'b0;
+    soft ce_all     == 1'b1;
+    soft CARRYINSEL == 3'b000; // Use CARRYIN pin by default so all OPMODE combinations pass DRC
 }
 
-//constraints for single-slice
-    constraint single_slice_c {
-        !(OPMODE_Z   inside {OP_Z_PCIN, OP_Z_PCIN_SHIFT17});
-        !(CARRYINSEL inside {3'b001, 3'b010, 3'b011});
-    }
-
-    constraint dport_disabled_c {
-        INMODE[3:2] == 2'b00;
-    }
+// Pre-adder / D-port disabled when USE_DPORT = "FALSE"
+constraint dport_disabled_c {
+    INMODE[3:2] == 2'b00;
+}
 
 
     `uvm_object_utils(ipcei_dsp48e1_seq_item)
