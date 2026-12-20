@@ -77,6 +77,8 @@ constraint default_ctrl_c {
 // Pre-adder / D-port disabled when USE_DPORT = "FALSE"
 constraint dport_disabled_c {
     INMODE[3:2] == 2'b00;
+    INMODE[0]   == 1'b0;
+    INMODE[4]   == 1'b0;
 }
 
 `uvm_object_utils(ipcei_dsp48e1_seq_item)

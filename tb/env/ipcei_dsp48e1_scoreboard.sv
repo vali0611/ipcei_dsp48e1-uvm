@@ -18,7 +18,10 @@ bit [2:0] reg_CARRYINSEL;
 bit [42:0] reg_M;
 bit [47:0] reg_P;
 bit [47:0] next_P;
+bit [42:0] next_M;
 bit [47:0] mux_X, mux_Y, mux_Z;
+bit [47:0] expected_q[$];
+bit [47:0] actual_q[$];
 
 `uvm_component_utils(ipcei_dsp48e1_scoreboard)
 
@@ -28,19 +31,6 @@ analysis_export = new("analysis_export", this);
 endfunction
 
 virtual function void write(ipcei_dsp48e1_seq_item item);
-`uvm_info("SCB", $sformatf("Scoreboard received: %0s", item.convert2string()), UVM_LOW);
-
-reg_A = item.A;
-reg_B = item.B;
-reg_C = item.C;
-reg_D = item.D;
-reg_OPMODE_X = item.OPMODE_X;
-reg_OPMODE_Y = item.OPMODE_Y;
-reg_OPMODE_Z = item.OPMODE_Z;
-reg_ALUMODE = item.ALUMODE;
-reg_CARRYIN = item.CARRYIN;
-reg_CARRYINSEL = item.CARRYINSEL;
-reg_INMODE = item.INMODE;
 
 // opmode_x mux
 if(reg_OPMODE_Y == 2'b01 && reg_OPMODE_X == 2'b01)begin
@@ -177,9 +167,55 @@ end
 else begin
     `uvm_error("SCB", "ILLEGAL SELECTION FOR ALUMODE")
 end
+//Multiplier logic
+if (reg_INMODE[1] == 1'b0) begin
+    next_M = $signed(reg_A[24:0]) * $signed(reg_B); // cazul normal: 25 biti x 18 biti
+end
+else begin
+    next_M = 43'd0; // INMODE[1] == 1 forteaza A pe 0 in multiplicator
+end
 
+expected_q.push_back(reg_P);
+actual_q.push_back(item.P);
+
+if (item.rst_all == 1'b1) begin
+    reg_A = '0; reg_B = '0; reg_C = '0; reg_D = '0;
+    reg_OPMODE_X = '0; reg_OPMODE_Y = '0; reg_OPMODE_Z = '0;
+    reg_ALUMODE = '0; reg_CARRYIN = '0; reg_CARRYINSEL = '0; reg_INMODE = '0;
+    reg_M = '0; reg_P = '0;
+end
+else if (item.ce_all == 1'b1) begin
+    reg_P          = next_P;
+    reg_M          = next_M;
+    reg_A          = item.A;
+    reg_B          = item.B;
+    reg_C          = item.C;
+    reg_D          = item.D;
+    reg_OPMODE_X   = item.OPMODE_X;
+    reg_OPMODE_Y   = item.OPMODE_Y;
+    reg_OPMODE_Z   = item.OPMODE_Z;
+    reg_ALUMODE    = item.ALUMODE;
+    reg_CARRYIN    = item.CARRYIN;
+    reg_CARRYINSEL = item.CARRYINSEL;
+    reg_INMODE     = item.INMODE;
+end
 endfunction
 
+virtual task run_phase(uvm_phase phase);
+    bit [47:0] exp_p;
+    bit [47:0] act_p;
+    forever begin
+        wait(expected_q.size() > 0 && actual_q.size() > 0);
+        exp_p = expected_q.pop_front();
+        act_p = actual_q.pop_front();
+        if (act_p === exp_p) begin
+            `uvm_info("SCB", $sformatf("DATA MATCH: P expected: %0h, P DUT: %0h", exp_p, act_p), UVM_LOW)
+        end
+        else begin
+            `uvm_error("SCB", $sformatf("DATA MISMATCH: P expected: %0h, P DUT: %0h", exp_p, act_p))
+        end
+    end
+endtask
 
 endclass
 
