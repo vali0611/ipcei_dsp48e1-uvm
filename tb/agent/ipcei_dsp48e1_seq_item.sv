@@ -79,8 +79,7 @@ constraint dport_disabled_c {
     INMODE[3:2] == 2'b00;
 }
 
-
-    `uvm_object_utils(ipcei_dsp48e1_seq_item)
+`uvm_object_utils(ipcei_dsp48e1_seq_item)
 
 function new(string name = "");
     super.new(name);
