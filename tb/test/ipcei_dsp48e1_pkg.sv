@@ -16,6 +16,8 @@ import uvm_pkg::*;
 
 `include "ipcei_dsp48e1_sequence_base.sv"
 `include "ipcei_dsp48e1_sequence_simple.sv"
+`include "ipcei_dsp48e1_sequence_reset.sv"
+
 
 `include "ipcei_dsp48e1_scoreboard.sv"
 `include "ipcei_dsp48e1_env.sv"

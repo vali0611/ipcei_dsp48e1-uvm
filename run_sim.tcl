@@ -12,7 +12,7 @@ set root_dir  [file normalize [file dirname [info script]]]
 set proj_name "ipcei_dsp48e1_sim"
 set proj_dir  "$root_dir/sim_proj"
 set test_name "ipcei_dsp48e1_test"
-set verbosity "UVM_HIGH"
+set verbosity "UVM_LOW"
 
 # Inchidem eventuala simulare sau proiect deschis anterior (pentru re-rulare curata)
 catch {close_sim -force}

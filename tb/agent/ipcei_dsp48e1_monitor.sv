@@ -58,7 +58,7 @@ protected virtual task collect_transaction();
         item.UNDERFLOW      = vif.UNDERFLOW;
 
     output_port.write(item);
-    `uvm_info("DEBUG", $sformatf("Monitored item:: %0s", item.convert2string()), UVM_NONE);
+    `uvm_info("Monitor", $sformatf("Monitored item:: %0s", item.convert2string()), UVM_HIGH);
     @(posedge vif.CLK);
 
 endtask
